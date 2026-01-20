@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dibyajyoti Changkakoti - Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Icons defined as internal components to ensure stability ---
+        const IconWrapper = ({ children, size = 24, className = "" }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width={size} 
+                height={size} 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className}
+            >
+                {children}
+            </svg>
+        );
+
+        const BookOpen = (props) => (
+            <IconWrapper {...props}>
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </IconWrapper>
+        );
+        const Code = (props) => (
+            <IconWrapper {...props}>
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+            </IconWrapper>
+        );
+        const Briefcase = (props) => (
+            <IconWrapper {...props}>
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </IconWrapper>
+        );
+        const GraduationCap = (props) => (
+            <IconWrapper {...props}>
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </IconWrapper>
+        );
+        const Award = (props) => (
+            <IconWrapper {...props}>
+                <circle cx="12" cy="8" r="7"></circle>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </IconWrapper>
+        );
+        const Mail = (props) => (
+            <IconWrapper {...props}>
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </IconWrapper>
+        );
+        const Phone = (props) => (
+            <IconWrapper {...props}>
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </IconWrapper>
+        );
+        const MapPin = (props) => (
+            <IconWrapper {...props}>
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+            </IconWrapper>
+        );
+        const Linkedin = (props) => (
+            <IconWrapper {...props}>
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+            </IconWrapper>
+        );
+        const ExternalLink = (props) => (
+            <IconWrapper {...props}>
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+            </IconWrapper>
+        );
+        const Moon = (props) => (
+            <IconWrapper {...props}>
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </IconWrapper>
+        );
+        const Sun = (props) => (
+            <IconWrapper {...props}>
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </IconWrapper>
+        );
+        const Terminal = (props) => (
+            <IconWrapper {...props}>
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+            </IconWrapper>
+        );
+        const Cpu = (props) => (
+            <IconWrapper {...props}>
+                <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <line x1="9" y1="1" x2="9" y2="4"></line>
+                <line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line>
+                <line x1="15" y1="20" x2="15" y2="23"></line>
+                <line x1="20" y1="9" x2="23" y2="9"></line>
+                <line x1="20" y1="14" x2="23" y2="14"></line>
+                <line x1="1" y1="9" x2="4" y2="9"></line>
+                <line x1="1" y1="14" x2="4" y2="14"></line>
+            </IconWrapper>
+        );
+        const Users = (props) => (
+            <IconWrapper {...props}>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </IconWrapper>
+        );
+        const Languages = (props) => (
+            <IconWrapper {...props}>
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </IconWrapper>
+        );
+        const FileText = (props) => (
+            <IconWrapper {...props}>
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </IconWrapper>
+        );
+
+        const Portfolio = () => {
+            const [darkMode, setDarkMode] = useState(false);
+            const [activeSection, setActiveSection] = useState('home');
+
+            // Handle scroll spy for navigation
+            useEffect(() => {
+                const handleScroll = () => {
+                    const sections = ['home', 'about', 'experience', 'skills', 'education', 'contact'];
+                    const scrollPosition = window.scrollY + 100;
+
+                    for (const section of sections) {
+                        const element = document.getElementById(section);
+                        if (element && element.offsetTop <= scrollPosition && (element.offsetTop + element.offsetHeight) > scrollPosition) {
+                            setActiveSection(section);
+                        }
+                    }
+                };
+
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const toggleTheme = () => {
+                setDarkMode(!darkMode);
+                if (!darkMode) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            };
+
+            const navLinks = [
+                { name: 'Home', href: '#home' },
+                { name: 'About', href: '#about' },
+                { name: 'Experience', href: '#experience' },
+                { name: 'Skills', href: '#skills' },
+                { name: 'Education', href: '#education' },
+                { name: 'Contact', href: '#contact' },
+            ];
+
+            const experience = [
+                {
+                    role: "Curriculum Developer",
+                    company: "i2Global Virtual Learning",
+                    period: "Feb 2025 - Jan 2026",
+                    type: "Remote",
+                    achievements: [
+                        "Spearheaded the end-to-end development of comprehensive Artificial Intelligence curriculum, ensuring alignment with industry standards.",
+                        "Designed 'Upskill' certification courses tailored for professionals, focusing on practical technology applications and career advancement.",
+                        "Created detailed teacher training manuals and conducted workshops to ensure effective delivery of new course materials.",
+                        "Curriculum Development based on NEP 2.0 for students and 21st Century skill focused for professionals."
+                    ]
+                },
+                {
+                    role: "Curriculum Specialist & Head Coding Coach",
+                    company: "Ujucode",
+                    period: "Feb 2022 - Sep 2025",
+                    type: "Guwahati, Assam",
+                    achievements: [
+                        "Led curriculum strategy for over 3 years, serving as the primary architect for coding and AI educational content.",
+                        "Mentored a team of instructors, providing guidance on pedagogical best practices and content delivery to maintain high educational standards.",
+                        "Developed engaging lesson plans and interactive projects that simplified complex coding logic for students of varying skill levels.",
+                        "Conducted workshops, collaborated with AEC and Assam Don Bosco University to provide mentoring and skill based trainings for college level students and professionals.",
+                        "Mentored students and professionals for upskill training, internships and successful job placements."
+                    ]
+                },
+                {
+                    role: "AI Curriculum Development Manager",
+                    company: "Right Angle Education",
+                    period: "May 2023 - May 2024",
+                    type: "Remote / Hybrid",
+                    achievements: [
+                        "Managed the development lifecycle of specialized AI curricula, coordinating with subject matter experts to ensure technical accuracy.",
+                        "Structured progressive learning modules that introduced students to foundational and advanced AI concepts.",
+                        "Developed Curriculum based on industry standards and implemented NEP 2.0 for school students curriculum.",
+                        "Conducted AI workshops on schools based in Kerala and Kochi for Artificial Intelligence and Computer Literacy skills."
+                    ]
+                },
+                {
+                    role: "Google Certified Educator & Trainer",
+                    company: "Google / Freelance",
+                    period: "Oct 2020 - Sep 2025",
+                    type: "India",
+                    achievements: [
+                        "Trained K-12 educators on integrating Google for Education tools into their classrooms to enhance student engagement.",
+                        "Advised institutions on the implementation of educational technology and digital infrastructure."
+                    ]
+                },
+                {
+                    role: "Coding Coach",
+                    company: "Codevidhya",
+                    period: "Nov 2021 - Dec 2022",
+                    type: "Remote",
+                    achievements: [
+                        "Delivered feedback on existing curriculum efficacy, contributing to the iterative improvement of coding course materials.",
+                        "Facilitated coding sessions while gathering student performance data to inform future curriculum adjustments."
+                    ]
+                },
+                {
+                    role: "Chief Technical Head",
+                    company: "Career Spark",
+                    period: "June 2019 - Dec 2021",
+                    type: "Guwahati, Assam",
+                    achievements: [
+                        "Built the organization's website from scratch, demonstrating full-stack technical capability.",
+                        "Oversaw all technology requirements and digital strategy for the counseling center."
+                    ]
+                }
+            ];
+
+            const coreSkills = [
+                {
+                    title: "Curriculum Design",
+                    details: "AI & ML Modules, STEAM Education, Professional Upskilling Courses, Teacher Training Curriculum"
+                },
+                {
+                    title: "Instructional Strategy",
+                    details: "Course Material Development, Teacher Training, Assessment Design"
+                },
+                {
+                    title: "Educational Technology",
+                    details: "Google Workspace for Education, LMS Management, Virtual Learning Tools"
+                },
+                {
+                    title: "Technical Proficiency",
+                    details: "Artificial Intelligence, Linux, Android Basics, Web Development"
+                }
+            ];
+
+            const skillKeywords = [
+                "Curriculum-Design", "Course-Development", "Teacher-Training", "Upskilling", 
+                "Mentorship", "Bloom's Taxonomy", "Pedagogy", "Instruction", "Leadership", 
+                "LMS Management", "Counseling", "Artificial-Intelligence", "Web-Development", "Computer-Science"
+            ];
+
+            return (
+                <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-slate-900 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+                
+                {/* Navigation */}
+                <nav className={`fixed w-full z-50 transition-all duration-300 ${darkMode ? 'bg-slate-900/90 border-slate-700' : 'bg-white/90 border-slate-200'} backdrop-blur-sm border-b`}>
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex justify-between items-center h-16">
+                        <div className="flex-shrink-0 flex items-center gap-2">
+                        <div className={`p-2 rounded-lg ${darkMode ? 'bg-indigo-600' : 'bg-indigo-600'} text-white`}>
+                            <BookOpen size={20} />
+                        </div>
+                        <span className="font-bold text-xl tracking-tight">Dibyajyoti.C</span>
+                        </div>
+                        
+                        <div className="hidden md:flex space-x-8">
+                        {navLinks.map((link) => (
+                            <a
+                            key={link.name}
+                            href={link.href}
+                            className={`text-sm font-medium transition-colors hover:text-indigo-500 ${activeSection === link.href.substring(1) ? 'text-indigo-600' : (darkMode ? 'text-slate-300' : 'text-slate-600')}`}
+                            >
+                            {link.name}
+                            </a>
+                        ))}
+                        </div>
+
+                        <button
+                        onClick={toggleTheme}
+                        className={`p-2 rounded-full transition-colors ${darkMode ? 'bg-slate-800 hover:bg-slate-700 text-yellow-400' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}
+                        >
+                        {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+                        </button>
+                    </div>
+                    </div>
+                </nav>
+
+                {/* Hero Section */}
+                <section id="home" className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+                    <div className="text-center lg:text-left lg:flex lg:items-center lg:justify-between">
+                    <div className="lg:w-1/2 space-y-6">
+                        <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                        <GraduationCap size={16} className="mr-2" />
+                        Google Certified Educator
+                        </div>
+                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+                        Bridging the Gap Between <span className="text-indigo-600">AI</span> & <span className="text-indigo-600">Education</span>
+                        </h1>
+                        <h2 className={`text-xl font-semibold ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                        Curriculum Developer | AI Education Specialist
+                        </h2>
+                        <p className={`text-lg max-w-2xl ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                        Innovative Curriculum Developer and EdTech Specialist with over 6 years of experience designing technical curricula for diverse learners. Expert in translating complex concepts—including Artificial Intelligence, Python, and Web Development—into structured, accessible learning paths.
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#contact" className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
+                            Contact Me
+                        </a>
+                        <a href="#experience" className={`inline-flex items-center justify-center px-6 py-3 border text-base font-medium rounded-lg transition-colors ${darkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
+                            View Experience
+                        </a>
+                        </div>
+                        <div className="flex gap-4 justify-center lg:justify-start pt-4">
+                        <a href="mailto:djdibya07@gmail.com" className={`transition-colors ${darkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}>
+                            <Mail size={24} />
+                        </a>
+                        <a href="https://www.linkedin.com/in/dibyajyotic/" target="_blank" rel="noopener noreferrer" className={`transition-colors ${darkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}>
+                            <Linkedin size={24} />
+                        </a>
+                        <span className={`flex items-center gap-2 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                            <MapPin size={20} /> Guwahati, Assam, India
+                        </span>
+                        </div>
+                    </div>
+                    
+                    <div className="mt-12 lg:mt-0 lg:w-1/2 flex justify-center lg:justify-end">
+                        <div className="relative">
+                        <div className="absolute inset-0 bg-indigo-600 rounded-full blur-3xl opacity-20 animate-pulse"></div>
+                        <div className={`relative p-8 rounded-2xl border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'} shadow-2xl max-w-md w-full`}>
+                            <div className="space-y-6">
+                            <div className="flex items-start gap-4">
+                                <div className="p-3 bg-blue-100 text-blue-600 rounded-lg dark:bg-blue-900 dark:text-blue-300">
+                                <Code size={24} />
+                                </div>
+                                <div>
+                                <h3 className="font-semibold text-lg">Curriculum Design</h3>
+                                <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>AI & ML Modules, STEAM Education, Professional Upskilling.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-4">
+                                <div className="p-3 bg-green-100 text-green-600 rounded-lg dark:bg-green-900 dark:text-green-300">
+                                <Users size={24} />
+                                </div>
+                                <div>
+                                <h3 className="font-semibold text-lg">Instructional Strategy</h3>
+                                <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Course Material Development, Teacher Training, Assessment Design.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-4">
+                                <div className="p-3 bg-purple-100 text-purple-600 rounded-lg dark:bg-purple-900 dark:text-purple-300">
+                                <Cpu size={24} />
+                                </div>
+                                <div>
+                                <h3 className="font-semibold text-lg">Educational Tech</h3>
+                                <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Google Workspace for Education, LMS Management, Virtual Tools.</p>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* About Section */}
+                <section id="about" className={`py-20 ${darkMode ? 'bg-slate-800/50' : 'bg-slate-50'}`}>
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid md:grid-cols-3 gap-12">
+                        <div className="md:col-span-2">
+                        <h2 className="text-3xl font-bold mb-8">Professional Summary</h2>
+                        <div className="text-lg leading-relaxed space-y-4">
+                            <p className={`${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                            Innovative Curriculum Developer and EdTech Specialist with over 6 years of experience designing technical curricula for diverse learners. Expert in translating complex concepts—including Artificial Intelligence, Python, and Web Development—into structured, accessible learning paths.
+                            </p>
+                            <p className={`${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                            Proven track record in developing professional upskilling courses, training educators on technology integration, and managing the full lifecycle of curriculum design from conception to deployment.
+                            </p>
+                        </div>
+                        </div>
+                        <div>
+                        <h2 className="text-3xl font-bold mb-8 flex items-center gap-2">
+                            <Languages className="text-indigo-600" /> Languages
+                        </h2>
+                        <div className={`p-6 rounded-xl ${darkMode ? 'bg-slate-800' : 'bg-white shadow-md'}`}>
+                            <ul className="space-y-4">
+                            {['English', 'Hindi', 'Assamese'].map((lang) => (
+                                <li key={lang} className="flex items-center gap-3">
+                                <div className="h-2 w-2 rounded-full bg-indigo-500"></div>
+                                <span className="font-medium">{lang}</span>
+                                </li>
+                            ))}
+                            </ul>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* Experience Section */}
+                <section id="experience" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 className="text-3xl font-bold mb-12 text-center">Professional Experience</h2>
+                    <div className="relative border-l-2 border-indigo-200 dark:border-indigo-900 ml-4 md:ml-6 space-y-12">
+                    {experience.map((job, index) => (
+                        <div key={index} className="relative pl-8 md:pl-12 group">
+                        {/* Timeline dot */}
+                        <div className={`absolute -left-[9px] top-0 w-4 h-4 rounded-full border-2 transition-colors ${darkMode ? 'bg-slate-900 border-indigo-500 group-hover:bg-indigo-500' : 'bg-white border-indigo-500 group-hover:bg-indigo-500'}`}></div>
+                        
+                        <div className={`p-6 rounded-xl border transition-all hover:shadow-lg ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100 shadow-sm'}`}>
+                            <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                            <div>
+                                <h3 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{job.role}</h3>
+                                <h4 className="text-lg font-medium">{job.company}</h4>
+                            </div>
+                            <div className="mt-2 md:mt-0 text-sm font-medium opacity-75 flex flex-col md:items-end">
+                                <span className="flex items-center gap-1"><Briefcase size={14}/> {job.period}</span>
+                                <span className="flex items-center gap-1"><MapPin size={14}/> {job.type}</span>
+                            </div>
+                            </div>
+                            <ul className="space-y-3">
+                            {job.achievements.map((achievement, i) => (
+                                <li key={i} className="flex items-start gap-3 text-sm md:text-base">
+                                <span className="mt-1.5 min-w-[6px] h-1.5 rounded-full bg-indigo-400 shrink-0"></span>
+                                <span className={`leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>{achievement}</span>
+                                </li>
+                            ))}
+                            </ul>
+                        </div>
+                        </div>
+                    ))}
+                    </div>
+                </section>
+
+                {/* Skills Section */}
+                <section id="skills" className={`py-20 ${darkMode ? 'bg-slate-800/50' : 'bg-slate-100'}`}>
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 className="text-3xl font-bold mb-12 text-center">Core Skills & Competencies</h2>
+                    
+                    {/* Detailed Core Skills Grid */}
+                    <div className="grid md:grid-cols-2 gap-6 mb-12">
+                        {coreSkills.map((skill, idx) => (
+                        <div key={idx} className={`p-6 rounded-xl border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200 shadow-sm'}`}>
+                            <h3 className="text-xl font-bold mb-2 text-indigo-600 dark:text-indigo-400">{skill.title}</h3>
+                            <p className={darkMode ? 'text-slate-300' : 'text-slate-600'}>{skill.details}</p>
+                        </div>
+                        ))}
+                    </div>
+
+                    {/* Keyword Cloud */}
+                    <div className={`p-8 rounded-xl ${darkMode ? 'bg-slate-900' : 'bg-white shadow-md'}`}>
+                        <h3 className="text-lg font-semibold mb-6 flex items-center gap-2">
+                        <Terminal size={20} className="text-indigo-500" /> Additional Expertise
+                        </h3>
+                        <div className="flex flex-wrap gap-3">
+                        {skillKeywords.map((keyword, i) => (
+                            <span 
+                            key={i} 
+                            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-default ${darkMode ? 'bg-slate-800 text-indigo-300 border border-slate-700 hover:border-indigo-500' : 'bg-indigo-50 text-indigo-700 border border-indigo-100 hover:border-indigo-300'}`}
+                            >
+                            {keyword}
+                            </span>
+                        ))}
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* Education & Certifications */}
+                <section id="education" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid lg:grid-cols-2 gap-12">
+                    {/* Education */}
+                    <div>
+                        <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
+                        <GraduationCap className="text-indigo-600" /> Education
+                        </h2>
+                        <div className={`p-6 rounded-xl border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+                        <h3 className="text-xl font-bold">B.Tech, Computer Science & Engineering</h3>
+                        <p className="text-indigo-600 dark:text-indigo-400 font-medium">Girijananda Chowdhury Institute of Management & Technology</p>
+                        <p className={`text-sm mt-2 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>2014 - 2018</p>
+                        </div>
+                        
+                        <div className="mt-8">
+                        <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                            <FileText size={20} className="text-indigo-600" /> Publications
+                        </h3>
+                        <div className={`p-6 rounded-xl border ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+                            <p className="font-medium">"Two way communication system using Hand Recognition and Gesture animation"</p>
+                            <p className={`text-sm mt-2 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>International Journal of Computer Sciences and Engineering</p>
+                            <p className={`text-xs mt-1 ${darkMode ? 'text-slate-500' : 'text-slate-400'}`}>Co-Author</p>
+                        </div>
+                        </div>
+                    </div>
+
+                    {/* Certifications */}
+                    <div>
+                        <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
+                        <Award className="text-indigo-600" /> Certifications
+                        </h2>
+                        <div className="grid gap-4">
+                        {[
+                            { name: "Elements of AI Certification", issuer: "University of Helsinki", year: "2020" },
+                            { name: "Google Certified Educator", issuer: "Google", year: "" },
+                            { name: "International Certified Career Coach", issuer: "ICCC Foundation", year: "2020" },
+                            { name: "Linux Training Certification", issuer: "", year: "" },
+                            { name: "Foundations of Emerging Technologies", issuer: "DUBAI FUTURE FOUNDATION", year: "" }
+                        ].map((cert, idx) => (
+                            <div key={idx} className={`p-4 rounded-lg flex justify-between items-center transition-colors ${darkMode ? 'bg-slate-800 hover:bg-slate-700' : 'bg-slate-50 hover:bg-slate-100'}`}>
+                            <div>
+                                <h4 className="font-semibold">{cert.name}</h4>
+                                {cert.issuer && <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>{cert.issuer}</p>}
+                            </div>
+                            {cert.year && <span className="text-xs font-mono px-2 py-1 rounded bg-slate-200 dark:bg-slate-900 text-slate-600 dark:text-slate-400">{cert.year}</span>}
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* Contact Section */}
+                <section id="contact" className={`py-20 ${darkMode ? 'bg-indigo-900 text-white' : 'bg-indigo-600 text-white'}`}>
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 className="text-3xl font-bold mb-8">Let's Connect</h2>
+                    <p className="text-indigo-100 mb-12 text-lg">
+                        Interested in discussing curriculum development, EdTech innovation, or AI education? I'd love to hear from you.
+                    </p>
+                    
+                    <div className="grid md:grid-cols-3 gap-8 mb-12">
+                        <a href="tel:+917002119520" className="flex flex-col items-center gap-3 hover:text-indigo-200 transition-colors">
+                        <div className="p-4 bg-white/10 rounded-full backdrop-blur-sm">
+                            <Phone size={24} />
+                        </div>
+                        <span className="font-medium">+91-7002119520</span>
+                        </a>
+                        <a href="mailto:djdibya07@gmail.com" className="flex flex-col items-center gap-3 hover:text-indigo-200 transition-colors">
+                        <div className="p-4 bg-white/10 rounded-full backdrop-blur-sm">
+                            <Mail size={24} />
+                        </div>
+                        <span className="font-medium">djdibya07@gmail.com</span>
+                        </a>
+                        <a href="https://www.linkedin.com/in/dibyajyotic/" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-3 hover:text-indigo-200 transition-colors">
+                        <div className="p-4 bg-white/10 rounded-full backdrop-blur-sm">
+                            <Linkedin size={24} />
+                        </div>
+                        <span className="font-medium">LinkedIn Profile</span>
+                        </a>
+                    </div>
+
+                    <div className="text-sm text-indigo-200">
+                        Based in Guwahati, Assam, India
+                    </div>
+                    </div>
+                </section>
+
+                <footer className={`py-8 text-center text-sm ${darkMode ? 'bg-slate-950 text-slate-500' : 'bg-slate-900 text-slate-400'}`}>
+                    <p>© {new Date().getFullYear()} Dibyajyoti Changkakoti. All rights reserved.</p>
+                </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Portfolio />);
+    </script>
+</body>
+</html>
